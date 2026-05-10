@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>magic-api 官方架构图</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #0f172a;
+      --panel-2: #111827;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --line: #1e293b;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --orange: #fb923c;
+      --slate: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      background:
+        radial-gradient(circle at top, rgba(34, 211, 238, 0.08), transparent 28%),
+        radial-gradient(circle at right, rgba(167, 139, 250, 0.08), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #0b1120 100%);
+      color: var(--text);
+    }
+
+    .page {
+      width: min(1520px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+      padding: 24px 28px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.82);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 920px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      padding: 18px 18px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.78);
+      min-height: 152px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .cyan { background: var(--cyan); }
+    .emerald { background: var(--emerald); }
+    .violet { background: var(--violet); }
+
+    .card h3 {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .card li {
+      margin: 0;
+    }
+
+    .section {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      align-items: baseline;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .diagram-shell {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: #020617;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #020617;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.9;
+    }
+
+    .footer code {
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.6);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1100px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <h1>magic-api 官方架构图</h1>
+        <p>
+          本图以官网文档为主基准，结合当前源码仓库中已验证的组件命名进行归纳。重点覆盖
+          `Spring Boot` 接入、在线编辑、资源存储、动态注册、脚本执行、插件扩展与安全鉴权，
+          适合用于系统理解、项目汇报与二次开发前的总体认知对齐。
+        </p>
+      </div>
+      <div class="live">
+        <span class="live-dot"></span>
+        <span>OFFICIAL-DOCS BASED</span>
+      </div>
+    </section>
+
+    <section class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot cyan"></div>
+          <h3>官方基准</h3>
+        </div>
+        <ul>
+          <li>• 官网定义其为基于 Java / Spring Boot 的接口快速开发框架</li>
+          <li>• UI 中编写脚本，保存后自动映射为 HTTP 接口</li>
+          <li>• 资源存储支持 file / database / redis，文档也包含 git 插件扩展</li>
+          <li>• 官方文档覆盖模块、插件、编辑器配置、安全鉴权与调试能力</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>系统主线</h3>
+        </div>
+        <ul>
+          <li>• 宿主应用通过 starter 自动装配接入 magic-api</li>
+          <li>• 编辑器保存资源后进入资源服务与动态注册链路</li>
+          <li>• 请求到达后由拦截器、运行时、MagicScript 引擎共同完成执行</li>
+          <li>• 插件以 Spring 自动配置 + 前端扩展包的双端机制接入</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h3>图示范围</h3>
+        </div>
+        <ul>
+          <li>• 总体架构图：系统边界、组件分层、存储与扩展关系</li>
+          <li>• 接口发布原理图：保存到注册为 HTTP 接口的链路</li>
+          <li>• 脚本执行原理图：请求到脚本编译执行与返回</li>
+          <li>• 插件与安全原理图：扩展机制、编辑器插件、接口鉴权</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">一、系统总体架构图</h2>
+          <p class="section-subtitle">官方文档基准：项目简介、SpringBoot 配置、编辑器配置、模块说明、插件开发、安全鉴权</p>
+        </div>
+      </div>
+      <div class="diagram-shell">
+        <svg viewBox="0 0 1400 860" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-main" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+            </pattern>
+            <marker id="arrowhead-main" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+            </marker>
+            <marker id="arrowhead-rose" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#fb7185" />
+            </marker>
+          </defs>
+
+          <rect width="1400" height="860" fill="#020617"/>
+          <rect width="1400" height="860" fill="url(#grid-main)"/>
+
+          <path d="M 190 150 C 240 150, 240 150, 290 150" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 190 330 C 240 330, 240 330, 290 330" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 470 150 C 535 150, 535 150, 600 150" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 770 150 C 835 150, 835 150, 900 150" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 470 330 C 535 330, 535 330, 600 330" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 770 330 C 835 330, 835 330, 900 330" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 1055 150 C 1125 150, 1125 110, 1185 110" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 1055 150 C 1125 150, 1125 200, 1185 200" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 1055 330 C 1125 330, 1125 330, 1185 330" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 1055 330 C 1125 330, 1125 455, 1185 455" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 660 420 C 660 470, 660 470, 660 520" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 900 600 C 1020 600, 1080 600, 1185 600" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 715 600 C 780 600, 780 600, 845 600" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 330 690 C 480 690, 480 690, 560 690" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 760 690 C 845 690, 845 690, 930 690" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-main)"/>
+          <path d="M 640 245 C 640 275, 640 275, 640 300" stroke="#fb7185" stroke-width="2" fill="none" stroke-dasharray="6,5" marker-end="url(#arrowhead-rose)"/>
+          <path d="M 805 245 C 805 275, 805 275, 805 300" stroke="#fb7185" stroke-width="2" fill="none" stroke-dasharray="6,5" marker-end="url(#arrowhead-rose)"/>
+
+          <rect x="28" y="26" width="1344" height="760" rx="18" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="8,4"/>
+          <text x="52" y="52" fill="#fbbf24" font-size="12" font-weight="600">宿主系统边界 / Spring Boot Application + magic-api</text>
+
+          <rect x="56" y="104" width="134" height="92" rx="6" fill="#0f172a"/>
+          <rect x="56" y="104" width="134" height="92" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="123" y="132" fill="white" font-size="12" font-weight="600" text-anchor="middle">浏览器 / UI 用户</text>
+          <text x="123" y="150" fill="#94a3b8" font-size="9" text-anchor="middle">访问 /magic/web</text>
+          <text x="123" y="166" fill="#94a3b8" font-size="9" text-anchor="middle">在线编写 API / 函数</text>
+
+          <rect x="56" y="284" width="134" height="92" rx="6" fill="#0f172a"/>
+          <rect x="56" y="284" width="134" height="92" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="123" y="312" fill="white" font-size="12" font-weight="600" text-anchor="middle">HTTP 调用方</text>
+          <text x="123" y="330" fill="#94a3b8" font-size="9" text-anchor="middle">业务系统 / 前端 / 第三方</text>
+          <text x="123" y="346" fill="#94a3b8" font-size="9" text-anchor="middle">调用动态生成接口</text>
+
+          <rect x="290" y="88" width="180" height="120" rx="6" fill="#0f172a"/>
+          <rect x="290" y="88" width="180" height="120" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="380" y="116" fill="white" font-size="12" font-weight="600" text-anchor="middle">magic-editor</text>
+          <text x="380" y="136" fill="#94a3b8" font-size="9" text-anchor="middle">Web IDE / Monaco 风格编辑器</text>
+          <text x="380" y="152" fill="#94a3b8" font-size="9" text-anchor="middle">请求 baseURL / serverURL</text>
+          <text x="380" y="168" fill="#94a3b8" font-size="9" text-anchor="middle">调试 / 日志 / 资源树 / 插件入口</text>
+
+          <rect x="290" y="270" width="180" height="120" rx="6" fill="#0f172a"/>
+          <rect x="290" y="270" width="180" height="120" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="380" y="298" fill="white" font-size="12" font-weight="600" text-anchor="middle">RequestHandler</text>
+          <text x="380" y="318" fill="#94a3b8" font-size="9" text-anchor="middle">动态 HTTP 入口</text>
+          <text x="380" y="334" fill="#94a3b8" font-size="9" text-anchor="middle">Spring MVC HandlerMapping</text>
+          <text x="380" y="350" fill="#94a3b8" font-size="9" text-anchor="middle">可被宿主安全框架识别放行</text>
+
+          <rect x="600" y="88" width="170" height="120" rx="6" fill="#0f172a"/>
+          <rect x="600" y="88" width="170" height="120" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="685" y="116" fill="white" font-size="12" font-weight="600" text-anchor="middle">Spring Boot Starter</text>
+          <text x="685" y="136" fill="#94a3b8" font-size="9" text-anchor="middle">AutoConfiguration</text>
+          <text x="685" y="152" fill="#94a3b8" font-size="9" text-anchor="middle">装配 Web / Servlet / 模块</text>
+          <text x="685" y="168" fill="#94a3b8" font-size="9" text-anchor="middle">编辑器资源 / WebSocket / 控制器</text>
+
+          <rect x="600" y="300" width="170" height="120" rx="6" fill="#0f172a"/>
+          <rect x="600" y="300" width="170" height="120" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="685" y="328" fill="white" font-size="12" font-weight="600" text-anchor="middle">安全与拦截层</text>
+          <text x="685" y="348" fill="#94a3b8" font-size="9" text-anchor="middle">UI 登录 username / password</text>
+          <text x="685" y="364" fill="#94a3b8" font-size="9" text-anchor="middle">RequestInterceptor 鉴权</text>
+          <text x="685" y="380" fill="#94a3b8" font-size="9" text-anchor="middle">宿主 Security 对动态接口放行</text>
+
+          <rect x="900" y="88" width="155" height="120" rx="6" fill="#0f172a"/>
+          <rect x="900" y="88" width="155" height="120" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="978" y="116" fill="white" font-size="12" font-weight="600" text-anchor="middle">资源服务</text>
+          <text x="978" y="136" fill="#94a3b8" font-size="9" text-anchor="middle">API / 函数 / 数据源资源树</text>
+          <text x="978" y="152" fill="#94a3b8" font-size="9" text-anchor="middle">保存 / 移动 / 删除 / 导入</text>
+          <text x="978" y="168" fill="#94a3b8" font-size="9" text-anchor="middle">事件发布与备份</text>
+
+          <rect x="900" y="270" width="155" height="120" rx="6" fill="#0f172a"/>
+          <rect x="900" y="270" width="155" height="120" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="978" y="298" fill="white" font-size="12" font-weight="600" text-anchor="middle">动态注册与运行时</text>
+          <text x="978" y="318" fill="#94a3b8" font-size="9" text-anchor="middle">API / Function / DataSource Registry</text>
+          <text x="978" y="334" fill="#94a3b8" font-size="9" text-anchor="middle">将脚本注册为可执行能力</text>
+          <text x="978" y="350" fill="#94a3b8" font-size="9" text-anchor="middle">运行时查找并调度脚本</text>
+
+          <rect x="1185" y="72" width="132" height="76" rx="6" fill="#0f172a"/>
+          <rect x="1185" y="72" width="132" height="76" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="1251" y="98" fill="white" font-size="11" font-weight="600" text-anchor="middle">File Storage</text>
+          <text x="1251" y="116" fill="#94a3b8" font-size="8" text-anchor="middle">/data/magic-api</text>
+          <text x="1251" y="130" fill="#94a3b8" font-size="8" text-anchor="middle">classpath: 只读</text>
+
+          <rect x="1185" y="162" width="132" height="76" rx="6" fill="#0f172a"/>
+          <rect x="1185" y="162" width="132" height="76" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="1251" y="188" fill="white" font-size="11" font-weight="600" text-anchor="middle">Database Storage</text>
+          <text x="1251" y="206" fill="#94a3b8" font-size="8" text-anchor="middle">magic_api_file</text>
+          <text x="1251" y="220" fill="#94a3b8" font-size="8" text-anchor="middle">magic_backup_record</text>
+
+          <rect x="1185" y="292" width="132" height="76" rx="6" fill="#0f172a"/>
+          <rect x="1185" y="292" width="132" height="76" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="1251" y="318" fill="white" font-size="11" font-weight="600" text-anchor="middle">Dynamic DataSource</text>
+          <text x="1251" y="336" fill="#94a3b8" font-size="8" text-anchor="middle">主从 / 多数据源</text>
+          <text x="1251" y="350" fill="#94a3b8" font-size="8" text-anchor="middle">供 db / SQL 模块使用</text>
+
+          <rect x="1185" y="418" width="132" height="76" rx="6" fill="#0f172a"/>
+          <rect x="1185" y="418" width="132" height="76" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="1251" y="444" fill="white" font-size="11" font-weight="600" text-anchor="middle">Push / Cluster</text>
+          <text x="1251" y="462" fill="#94a3b8" font-size="8" text-anchor="middle">secret-key / push-path</text>
+          <text x="1251" y="476" fill="#94a3b8" font-size="8" text-anchor="middle">集群同步能力</text>
+
+          <rect x="300" y="520" width="360" height="162" rx="12" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="8,4"/>
+          <text x="322" y="544" fill="#fbbf24" font-size="11" font-weight="600">脚本执行域</text>
+
+          <rect x="328" y="564" width="175" height="88" rx="6" fill="#0f172a"/>
+          <rect x="328" y="564" width="175" height="88" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="416" y="590" fill="white" font-size="11" font-weight="600" text-anchor="middle">MagicScript 引擎</text>
+          <text x="416" y="608" fill="#94a3b8" font-size="8" text-anchor="middle">Parser / AST / Compiler</text>
+          <text x="416" y="622" fill="#94a3b8" font-size="8" text-anchor="middle">编译缓存 / 调试断点</text>
+          <text x="416" y="636" fill="#94a3b8" font-size="8" text-anchor="middle">字节码运行时</text>
+
+          <rect x="520" y="564" width="112" height="88" rx="6" fill="#0f172a"/>
+          <rect x="520" y="564" width="112" height="88" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="576" y="590" fill="white" font-size="11" font-weight="600" text-anchor="middle">内置模块</text>
+          <text x="576" y="608" fill="#94a3b8" font-size="8" text-anchor="middle">db / http / log</text>
+          <text x="576" y="622" fill="#94a3b8" font-size="8" text-anchor="middle">request / response</text>
+          <text x="576" y="636" fill="#94a3b8" font-size="8" text-anchor="middle">env / magic</text>
+
+          <rect x="560" y="680" width="155" height="56" rx="4" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1"/>
+          <text x="638" y="700" fill="#fb923c" font-size="8" text-anchor="middle">事件 / 调试 / 日志 / 断点</text>
+          <text x="638" y="716" fill="#fb923c" font-size="8" text-anchor="middle">运行状态反馈给编辑器</text>
+
+          <rect x="845" y="520" width="310" height="162" rx="12" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="8,4"/>
+          <text x="867" y="544" fill="#fbbf24" font-size="11" font-weight="600">扩展生态域</text>
+
+          <rect x="875" y="564" width="132" height="88" rx="6" fill="#0f172a"/>
+          <rect x="875" y="564" width="132" height="88" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="941" y="590" fill="white" font-size="11" font-weight="600" text-anchor="middle">插件后端</text>
+          <text x="941" y="608" fill="#94a3b8" font-size="8" text-anchor="middle">Spring AutoConfiguration</text>
+          <text x="941" y="622" fill="#94a3b8" font-size="8" text-anchor="middle">Controller / Bean / Resource</text>
+          <text x="941" y="636" fill="#94a3b8" font-size="8" text-anchor="middle">如 task / redis / mongo</text>
+
+          <rect x="1023" y="564" width="102" height="88" rx="6" fill="#0f172a"/>
+          <rect x="1023" y="564" width="102" height="88" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="1074" y="590" fill="white" font-size="11" font-weight="600" text-anchor="middle">插件前端</text>
+          <text x="1074" y="608" fill="#94a3b8" font-size="8" text-anchor="middle">Vue / IIFE</text>
+          <text x="1074" y="622" fill="#94a3b8" font-size="8" text-anchor="middle">资源树 / 工具条</text>
+          <text x="1074" y="636" fill="#94a3b8" font-size="8" text-anchor="middle">编辑器扩展</text>
+
+          <rect x="1185" y="564" width="132" height="88" rx="6" fill="#0f172a"/>
+          <rect x="1185" y="564" width="132" height="88" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="1251" y="590" fill="white" font-size="11" font-weight="600" text-anchor="middle">外部能力</text>
+          <text x="1251" y="608" fill="#94a3b8" font-size="8" text-anchor="middle">Redis / Mongo / ES / Git</text>
+          <text x="1251" y="622" fill="#94a3b8" font-size="8" text-anchor="middle">Swagger / SpringDoc</text>
+          <text x="1251" y="636" fill="#94a3b8" font-size="8" text-anchor="middle">Cluster / Task</text>
+
+          <rect x="86" y="640" width="244" height="82" rx="6" fill="#0f172a"/>
+          <rect x="86" y="640" width="244" height="82" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="208" y="666" fill="white" font-size="11" font-weight="600" text-anchor="middle">安全边界</text>
+          <text x="208" y="684" fill="#94a3b8" font-size="8" text-anchor="middle">编辑器登录安全：magic-api.security.username / password</text>
+          <text x="208" y="698" fill="#94a3b8" font-size="8" text-anchor="middle">接口安全：页面选项 + RequestInterceptor + 宿主 Security 放行策略</text>
+
+          <rect x="54" y="804" width="12" height="12" rx="3" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="74" y="814" fill="#94a3b8" font-size="9">前端 / 编辑器</text>
+          <rect x="196" y="804" width="12" height="12" rx="3" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="216" y="814" fill="#94a3b8" font-size="9">后端 / 核心运行时</text>
+          <rect x="372" y="804" width="12" height="12" rx="3" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="392" y="814" fill="#94a3b8" font-size="9">存储 / 数据资源</text>
+          <rect x="560" y="804" width="12" height="12" rx="3" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="580" y="814" fill="#94a3b8" font-size="9">安全 / 鉴权</text>
+          <rect x="714" y="804" width="12" height="12" rx="3" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="734" y="814" fill="#94a3b8" font-size="9">外部 / 插件生态</text>
+          <rect x="896" y="804" width="12" height="12" rx="3" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="916" y="814" fill="#94a3b8" font-size="9">事件 / 调试 / 工具条</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">二、接口发布原理图</h2>
+          <p class="section-subtitle">核心问题：为什么在编辑器里保存脚本后，不用重启就能直接通过 HTTP 访问</p>
+        </div>
+      </div>
+      <div class="diagram-shell">
+        <svg viewBox="0 0 1400 620" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-publish" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+            </pattern>
+            <marker id="arrowhead-publish" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+            </marker>
+          </defs>
+
+          <rect width="1400" height="620" fill="#020617"/>
+          <rect width="1400" height="620" fill="url(#grid-publish)"/>
+
+          <path d="M 160 200 C 210 200, 210 200, 260 200" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+          <path d="M 430 200 C 480 200, 480 200, 530 200" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+          <path d="M 700 200 C 750 200, 750 200, 800 200" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+          <path d="M 970 200 C 1020 200, 1020 200, 1070 200" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+          <path d="M 1240 200 C 1290 200, 1290 200, 1340 200" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+          <path d="M 1150 260 C 1150 330, 1150 330, 1150 388" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+          <path d="M 920 430 C 730 430, 730 430, 540 430" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-publish)"/>
+
+          <rect x="50" y="144" width="110" height="112" rx="6" fill="#0f172a"/>
+          <rect x="50" y="144" width="110" height="112" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="105" y="174" fill="white" font-size="11" font-weight="600" text-anchor="middle">编辑器保存</text>
+          <text x="105" y="194" fill="#94a3b8" font-size="8" text-anchor="middle">API / 函数 / 数据源</text>
+          <text x="105" y="208" fill="#94a3b8" font-size="8" text-anchor="middle">在 UI 中修改并提交</text>
+
+          <rect x="260" y="144" width="170" height="112" rx="6" fill="#0f172a"/>
+          <rect x="260" y="144" width="170" height="112" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="345" y="174" fill="white" font-size="11" font-weight="600" text-anchor="middle">MagicResourceService</text>
+          <text x="345" y="194" fill="#94a3b8" font-size="8" text-anchor="middle">统一处理 save / move / delete</text>
+          <text x="345" y="208" fill="#94a3b8" font-size="8" text-anchor="middle">维护资源树与元数据</text>
+
+          <rect x="530" y="144" width="170" height="112" rx="6" fill="#0f172a"/>
+          <rect x="530" y="144" width="170" height="112" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="615" y="174" fill="white" font-size="11" font-weight="600" text-anchor="middle">Resource Storage</text>
+          <text x="615" y="194" fill="#94a3b8" font-size="8" text-anchor="middle">file / database / redis / git</text>
+          <text x="615" y="208" fill="#94a3b8" font-size="8" text-anchor="middle">按 type + path 持久化</text>
+
+          <rect x="800" y="144" width="170" height="112" rx="6" fill="#0f172a"/>
+          <rect x="800" y="144" width="170" height="112" rx="6" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="885" y="174" fill="white" font-size="11" font-weight="600" text-anchor="middle">Resource Event</text>
+          <text x="885" y="194" fill="#94a3b8" font-size="8" text-anchor="middle">FileEvent / GroupEvent / Notify</text>
+          <text x="885" y="208" fill="#94a3b8" font-size="8" text-anchor="middle">通知注册器刷新映射</text>
+
+          <rect x="1070" y="144" width="170" height="112" rx="6" fill="#0f172a"/>
+          <rect x="1070" y="144" width="170" height="112" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="1155" y="174" fill="white" font-size="11" font-weight="600" text-anchor="middle">Dynamic Registry</text>
+          <text x="1155" y="194" fill="#94a3b8" font-size="8" text-anchor="middle">API / Function / DataSource</text>
+          <text x="1155" y="208" fill="#94a3b8" font-size="8" text-anchor="middle">根据 mappingKey 注册</text>
+
+          <rect x="1260" y="144" width="90" height="112" rx="6" fill="#0f172a"/>
+          <rect x="1260" y="144" width="90" height="112" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="1305" y="174" fill="white" font-size="11" font-weight="600" text-anchor="middle">MVC 路由</text>
+          <text x="1305" y="194" fill="#94a3b8" font-size="8" text-anchor="middle">RequestMapping</text>
+          <text x="1305" y="208" fill="#94a3b8" font-size="8" text-anchor="middle">HandlerMethod</text>
+
+          <rect x="1070" y="388" width="170" height="112" rx="6" fill="#0f172a"/>
+          <rect x="1070" y="388" width="170" height="112" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="1155" y="418" fill="white" font-size="11" font-weight="600" text-anchor="middle">后续请求命中</text>
+          <text x="1155" y="438" fill="#94a3b8" font-size="8" text-anchor="middle">客户端访问 method + path</text>
+          <text x="1155" y="452" fill="#94a3b8" font-size="8" text-anchor="middle">动态路由直接接管</text>
+
+          <rect x="320" y="388" width="220" height="112" rx="6" fill="#0f172a"/>
+          <rect x="320" y="388" width="220" height="112" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="430" y="418" fill="white" font-size="11" font-weight="600" text-anchor="middle">关键结论</text>
+          <text x="430" y="438" fill="#94a3b8" font-size="8" text-anchor="middle">保存动作不是改 Java Controller</text>
+          <text x="430" y="452" fill="#94a3b8" font-size="8" text-anchor="middle">而是改资源 + 触发注册器更新 Spring MVC 映射</text>
+          <text x="430" y="466" fill="#94a3b8" font-size="8" text-anchor="middle">所以接口可实时生效，无需重启应用</text>
+
+          <text x="72" y="560" fill="#94a3b8" font-size="9">官方对应页面：SpringBoot 配置中的 resource / allow-override / security，以及模块与插件机制。</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">三、脚本执行原理图</h2>
+          <p class="section-subtitle">核心问题：HTTP 请求进来后，magic-api 如何把脚本编译并执行成真实结果</p>
+        </div>
+      </div>
+      <div class="diagram-shell">
+        <svg viewBox="0 0 1400 680" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-runtime" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+            </pattern>
+            <marker id="arrowhead-runtime" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+            </marker>
+            <marker id="arrowhead-runtime-rose" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#fb7185" />
+            </marker>
+          </defs>
+
+          <rect width="1400" height="680" fill="#020617"/>
+          <rect width="1400" height="680" fill="url(#grid-runtime)"/>
+
+          <path d="M 150 170 C 205 170, 205 170, 260 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 410 170 C 465 170, 465 170, 520 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 670 170 C 725 170, 725 170, 780 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 930 170 C 985 170, 985 170, 1040 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 1190 170 C 1245 170, 1245 170, 1300 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 880 230 C 880 290, 880 290, 880 350" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 880 462 C 880 518, 880 518, 880 574" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 1030 406 C 1090 406, 1090 406, 1150 406" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 1210 462 C 1210 518, 1210 518, 1210 574" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-runtime)"/>
+          <path d="M 340 230 C 340 290, 340 290, 340 350" stroke="#fb7185" stroke-width="2" stroke-dasharray="6,5" fill="none" marker-end="url(#arrowhead-runtime-rose)"/>
+
+          <rect x="40" y="114" width="110" height="112" rx="6" fill="#0f172a"/>
+          <rect x="40" y="114" width="110" height="112" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="95" y="144" fill="white" font-size="11" font-weight="600" text-anchor="middle">客户端请求</text>
+          <text x="95" y="164" fill="#94a3b8" font-size="8" text-anchor="middle">GET / POST</text>
+          <text x="95" y="178" fill="#94a3b8" font-size="8" text-anchor="middle">参数 / Header / Body</text>
+
+          <rect x="260" y="114" width="150" height="112" rx="6" fill="#0f172a"/>
+          <rect x="260" y="114" width="150" height="112" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="335" y="144" fill="white" font-size="11" font-weight="600" text-anchor="middle">RequestHandler</text>
+          <text x="335" y="164" fill="#94a3b8" font-size="8" text-anchor="middle">命中动态映射</text>
+          <text x="335" y="178" fill="#94a3b8" font-size="8" text-anchor="middle">封装请求上下文</text>
+
+          <rect x="520" y="114" width="150" height="112" rx="6" fill="#0f172a"/>
+          <rect x="520" y="114" width="150" height="112" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="595" y="144" fill="white" font-size="11" font-weight="600" text-anchor="middle">RequestInterceptor</text>
+          <text x="595" y="164" fill="#94a3b8" font-size="8" text-anchor="middle">选项鉴权 / 登录 / 角色</text>
+          <text x="595" y="178" fill="#94a3b8" font-size="8" text-anchor="middle">可提前拦截返回</text>
+
+          <rect x="780" y="114" width="150" height="112" rx="6" fill="#0f172a"/>
+          <rect x="780" y="114" width="150" height="112" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="855" y="144" fill="white" font-size="11" font-weight="600" text-anchor="middle">MagicAPIService</text>
+          <text x="855" y="164" fill="#94a3b8" font-size="8" text-anchor="middle">根据 method:path 查找 ApiInfo</text>
+          <text x="855" y="178" fill="#94a3b8" font-size="8" text-anchor="middle">构造 MagicScriptContext</text>
+
+          <rect x="1040" y="114" width="150" height="112" rx="6" fill="#0f172a"/>
+          <rect x="1040" y="114" width="150" height="112" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="1115" y="144" fill="white" font-size="11" font-weight="600" text-anchor="middle">MagicScript.create</text>
+          <text x="1115" y="164" fill="#94a3b8" font-size="8" text-anchor="middle">读取脚本源码</text>
+          <text x="1115" y="178" fill="#94a3b8" font-size="8" text-anchor="middle">命中编译缓存或新建实例</text>
+
+          <rect x="1300" y="114" width="72" height="112" rx="6" fill="#0f172a"/>
+          <rect x="1300" y="114" width="72" height="112" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="1336" y="144" fill="white" font-size="11" font-weight="600" text-anchor="middle">执行</text>
+          <text x="1336" y="164" fill="#94a3b8" font-size="8" text-anchor="middle">eval()</text>
+          <text x="1336" y="178" fill="#94a3b8" font-size="8" text-anchor="middle">execute()</text>
+
+          <rect x="700" y="350" width="360" height="112" rx="12" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="8,4"/>
+          <text x="724" y="376" fill="#fbbf24" font-size="11" font-weight="600">MagicScript 引擎内部</text>
+
+          <rect x="730" y="390" width="96" height="52" rx="6" fill="#0f172a"/>
+          <rect x="730" y="390" width="96" height="52" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="778" y="412" fill="white" font-size="10" font-weight="600" text-anchor="middle">Parser</text>
+          <text x="778" y="428" fill="#94a3b8" font-size="8" text-anchor="middle">词法 / 语法解析</text>
+
+          <rect x="842" y="390" width="96" height="52" rx="6" fill="#0f172a"/>
+          <rect x="842" y="390" width="96" height="52" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="890" y="412" fill="white" font-size="10" font-weight="600" text-anchor="middle">AST</text>
+          <text x="890" y="428" fill="#94a3b8" font-size="8" text-anchor="middle">Node / Span / VarIndex</text>
+
+          <rect x="954" y="390" width="76" height="52" rx="6" fill="#0f172a"/>
+          <rect x="954" y="390" width="76" height="52" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="992" y="412" fill="white" font-size="10" font-weight="600" text-anchor="middle">Compiler</text>
+          <text x="992" y="428" fill="#94a3b8" font-size="8" text-anchor="middle">ASM 字节码</text>
+
+          <rect x="1150" y="362" width="120" height="80" rx="6" fill="#0f172a"/>
+          <rect x="1150" y="362" width="120" height="80" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="1210" y="388" fill="white" font-size="11" font-weight="600" text-anchor="middle">运行时上下文</text>
+          <text x="1210" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">变量 / request / response</text>
+          <text x="1210" y="420" fill="#94a3b8" font-size="8" text-anchor="middle">默认导入 / 模块注入</text>
+
+          <rect x="740" y="574" width="140" height="72" rx="6" fill="#0f172a"/>
+          <rect x="740" y="574" width="140" height="72" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="810" y="600" fill="white" font-size="11" font-weight="600" text-anchor="middle">内置模块</text>
+          <text x="810" y="618" fill="#94a3b8" font-size="8" text-anchor="middle">db / http / request / response</text>
+          <text x="810" y="632" fill="#94a3b8" font-size="8" text-anchor="middle">env / magic / log</text>
+
+          <rect x="910" y="574" width="140" height="72" rx="6" fill="#0f172a"/>
+          <rect x="910" y="574" width="140" height="72" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="980" y="600" fill="white" font-size="11" font-weight="600" text-anchor="middle">数据与资源</text>
+          <text x="980" y="618" fill="#94a3b8" font-size="8" text-anchor="middle">数据库 / Redis / Mongo / ES</text>
+          <text x="980" y="632" fill="#94a3b8" font-size="8" text-anchor="middle">函数 / 其他 API / 外部服务</text>
+
+          <rect x="1140" y="574" width="140" height="72" rx="6" fill="#0f172a"/>
+          <rect x="1140" y="574" width="140" height="72" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="1210" y="600" fill="white" font-size="11" font-weight="600" text-anchor="middle">响应包装</text>
+          <text x="1210" y="618" fill="#94a3b8" font-size="8" text-anchor="middle">response-code / response 表达式</text>
+          <text x="1210" y="632" fill="#94a3b8" font-size="8" text-anchor="middle">统一 JSON 或原始响应</text>
+
+          <rect x="260" y="350" width="160" height="112" rx="6" fill="#0f172a"/>
+          <rect x="260" y="350" width="160" height="112" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="340" y="380" fill="white" font-size="11" font-weight="600" text-anchor="middle">宿主安全集成</text>
+          <text x="340" y="400" fill="#94a3b8" font-size="8" text-anchor="middle">官方建议宿主框架</text>
+          <text x="340" y="414" fill="#94a3b8" font-size="8" text-anchor="middle">识别 RequestHandler 后放行</text>
+          <text x="340" y="428" fill="#94a3b8" font-size="8" text-anchor="middle">再交给 magic-api 自身拦截器</text>
+
+          <text x="54" y="658" fill="#94a3b8" font-size="9">官方对应页面：magic 模块、接口鉴权、SpringBoot 配置中的 response / response-code / debug / auto-import-module。</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">四、插件与安全原理图</h2>
+          <p class="section-subtitle">核心问题：插件如何同时扩展后端与编辑器，安全机制如何挂到动态接口上</p>
+        </div>
+      </div>
+      <div class="diagram-shell">
+        <svg viewBox="0 0 1400 720" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-plugin" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+            </pattern>
+            <marker id="arrowhead-plugin" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+            </marker>
+            <marker id="arrowhead-plugin-rose" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#fb7185" />
+            </marker>
+          </defs>
+
+          <rect width="1400" height="720" fill="#020617"/>
+          <rect width="1400" height="720" fill="url(#grid-plugin)"/>
+
+          <path d="M 260 170 C 330 170, 330 170, 400 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 580 170 C 650 170, 650 170, 720 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 900 170 C 970 170, 970 170, 1040 170" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 1120 226 C 1120 286, 1120 286, 1120 352" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 730 456 C 840 456, 840 456, 950 456" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 1135 456 C 1215 456, 1215 456, 1295 456" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 350 456 C 430 456, 430 456, 510 456" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowhead-plugin)"/>
+          <path d="M 510 512 C 510 564, 510 564, 510 618" stroke="#fb7185" stroke-width="2" stroke-dasharray="6,5" fill="none" marker-end="url(#arrowhead-plugin-rose)"/>
+          <path d="M 740 512 C 740 564, 740 564, 740 618" stroke="#fb7185" stroke-width="2" stroke-dasharray="6,5" fill="none" marker-end="url(#arrowhead-plugin-rose)"/>
+          <path d="M 1090 512 C 1090 564, 1090 564, 1090 618" stroke="#fb7185" stroke-width="2" stroke-dasharray="6,5" fill="none" marker-end="url(#arrowhead-plugin-rose)"/>
+
+          <rect x="40" y="88" width="220" height="140" rx="6" fill="#0f172a"/>
+          <rect x="40" y="88" width="220" height="140" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="150" y="120" fill="white" font-size="12" font-weight="600" text-anchor="middle">插件工程结构</text>
+          <text x="150" y="144" fill="#94a3b8" font-size="8" text-anchor="middle">src/main/java  后端源码</text>
+          <text x="150" y="160" fill="#94a3b8" font-size="8" text-anchor="middle">src/console     Vue 前端源码</text>
+          <text x="150" y="176" fill="#94a3b8" font-size="8" text-anchor="middle">META-INF/spring.factories</text>
+          <text x="150" y="192" fill="#94a3b8" font-size="8" text-anchor="middle">magic-api.js / vite build / IIFE</text>
+
+          <rect x="400" y="88" width="180" height="140" rx="6" fill="#0f172a"/>
+          <rect x="400" y="88" width="180" height="140" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="490" y="120" fill="white" font-size="12" font-weight="600" text-anchor="middle">MagicPluginConfiguration</text>
+          <text x="490" y="144" fill="#94a3b8" font-size="8" text-anchor="middle">plugin() 返回插件元信息</text>
+          <text x="490" y="160" fill="#94a3b8" font-size="8" text-anchor="middle">controllerRegister() 注册控制器</text>
+          <text x="490" y="176" fill="#94a3b8" font-size="8" text-anchor="middle">定义 Bean 扩展资源与服务</text>
+
+          <rect x="720" y="88" width="180" height="140" rx="6" fill="#0f172a"/>
+          <rect x="720" y="88" width="180" height="140" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="810" y="120" fill="white" font-size="12" font-weight="600" text-anchor="middle">Starter 收集插件</text>
+          <text x="810" y="144" fill="#94a3b8" font-size="8" text-anchor="middle">自动装配扫描插件 Bean</text>
+          <text x="810" y="160" fill="#94a3b8" font-size="8" text-anchor="middle">将插件信息传给编辑器</text>
+          <text x="810" y="176" fill="#94a3b8" font-size="8" text-anchor="middle">注册额外 Controller / Resource</text>
+
+          <rect x="1040" y="88" width="160" height="140" rx="6" fill="#0f172a"/>
+          <rect x="1040" y="88" width="160" height="140" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="1120" y="120" fill="white" font-size="12" font-weight="600" text-anchor="middle">编辑器加载插件</text>
+          <text x="1120" y="144" fill="#94a3b8" font-size="8" text-anchor="middle">resource / datasources / toolbars</text>
+          <text x="1120" y="160" fill="#94a3b8" font-size="8" text-anchor="middle">新增左侧资源树与右侧面板</text>
+          <text x="1120" y="176" fill="#94a3b8" font-size="8" text-anchor="middle">如 task / redis / mongo</text>
+
+          <rect x="1010" y="352" width="220" height="104" rx="6" fill="#0f172a"/>
+          <rect x="1010" y="352" width="220" height="104" rx="6" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+          <text x="1120" y="382" fill="white" font-size="11" font-weight="600" text-anchor="middle">插件实际效果</text>
+          <text x="1120" y="402" fill="#94a3b8" font-size="8" text-anchor="middle">新增资源类型 / 数据源类型 / 执行测试服务</text>
+          <text x="1120" y="416" fill="#94a3b8" font-size="8" text-anchor="middle">新增控制器端点 / 扩展脚本能力 / 接入外部系统</text>
+
+          <rect x="160" y="352" width="190" height="104" rx="6" fill="#0f172a"/>
+          <rect x="160" y="352" width="190" height="104" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="255" y="382" fill="white" font-size="11" font-weight="600" text-anchor="middle">宿主安全框架</text>
+          <text x="255" y="402" fill="#94a3b8" font-size="8" text-anchor="middle">Spring Security 等</text>
+          <text x="255" y="416" fill="#94a3b8" font-size="8" text-anchor="middle">识别动态 Handler 是否属于 RequestHandler</text>
+
+          <rect x="510" y="352" width="220" height="104" rx="6" fill="#0f172a"/>
+          <rect x="510" y="352" width="220" height="104" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="620" y="382" fill="white" font-size="11" font-weight="600" text-anchor="middle">动态接口放行</text>
+          <text x="620" y="402" fill="#94a3b8" font-size="8" text-anchor="middle">官方建议宿主先放行 magic-api 动态路由</text>
+          <text x="620" y="416" fill="#94a3b8" font-size="8" text-anchor="middle">再交由 magic-api 自定义拦截器处理业务鉴权</text>
+
+          <rect x="950" y="352" width="185" height="104" rx="6" fill="#0f172a"/>
+          <rect x="950" y="352" width="185" height="104" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="1042" y="382" fill="white" font-size="11" font-weight="600" text-anchor="middle">页面接口选项</text>
+          <text x="1042" y="402" fill="#94a3b8" font-size="8" text-anchor="middle">require_login / role / permission</text>
+          <text x="1042" y="416" fill="#94a3b8" font-size="8" text-anchor="middle">由 API 元信息驱动</text>
+
+          <rect x="1295" y="352" width="70" height="104" rx="6" fill="#0f172a"/>
+          <rect x="1295" y="352" width="70" height="104" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="1330" y="382" fill="white" font-size="11" font-weight="600" text-anchor="middle">结果</text>
+          <text x="1330" y="402" fill="#94a3b8" font-size="8" text-anchor="middle">安全可控</text>
+          <text x="1330" y="416" fill="#94a3b8" font-size="8" text-anchor="middle">能力可插拔</text>
+
+          <rect x="410" y="618" width="200" height="58" rx="6" fill="#0f172a"/>
+          <rect x="410" y="618" width="200" height="58" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="510" y="642" fill="white" font-size="10" font-weight="600" text-anchor="middle">RequestInterceptor</text>
+          <text x="510" y="658" fill="#94a3b8" font-size="8" text-anchor="middle">preHandle / postHandle 做业务鉴权与审计</text>
+
+          <rect x="640" y="618" width="200" height="58" rx="6" fill="#0f172a"/>
+          <rect x="640" y="618" width="200" height="58" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="740" y="642" fill="white" font-size="10" font-weight="600" text-anchor="middle">UI 登录鉴权</text>
+          <text x="740" y="658" fill="#94a3b8" font-size="8" text-anchor="middle">magic-api.security.username / password</text>
+
+          <rect x="975" y="618" width="230" height="58" rx="6" fill="#0f172a"/>
+          <rect x="975" y="618" width="230" height="58" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4,4"/>
+          <text x="1090" y="642" fill="white" font-size="10" font-weight="600" text-anchor="middle">前端交互 Token</text>
+          <text x="1090" y="658" fill="#94a3b8" font-size="8" text-anchor="middle">编辑器可通过 getMagicTokenValue / request.beforeSend 注入鉴权头</text>
+
+          <text x="52" y="698" fill="#94a3b8" font-size="9">官方对应页面：插件开发、编辑器配置、接口鉴权。</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="footer">
+      产出文件：<code>/workspace/docs/architecture/magic-api-official-architecture.html</code><br/>
+      官方依据页面：
+      <code>https://www.ssssssss.org/magic-api/pages/config/spring-boot/</code>、
+      <code>https://www.ssssssss.org/magic-api/pages/config/editor/</code>、
+      <code>https://www.ssssssss.org/magic-api/pages/plugin/dev/</code>、
+      <code>https://www.ssssssss.org/magic-api/pages/security/api/</code>、
+      <code>https://www.ssssssss.org/magic-api/pages/module/magic/</code><br/>
+      说明：官网并未提供单页“总架构图”，本文件采用“官方文档定义 + 仓库实际组件命名”的方式做归纳，因此组件名称尽量与源码保持一致，边界关系以官网描述为准。
+    </section>
+  </div>
+</body>
+</html>
